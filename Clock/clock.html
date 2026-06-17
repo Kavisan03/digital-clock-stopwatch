@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕒 Digital + Analog Clock & Stopwatch with Sound</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #0b0b2b, #000000);
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 40px 35px;
+            width: 700px;
+            max-width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 150, 255, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Segoe UI', sans-serif;
+            color: #fff;
+            font-size: 1.6rem;
+            letter-spacing: 4px;
+            opacity: 0.6;
+            margin-bottom: 30px;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+        .clock-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 30px;
+            padding: 25px 20px;
+            margin-bottom: 35px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            box-shadow: inset 0 0 30px rgba(0, 255, 255, 0.03);
+        }
+
+        .digital-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .digital-box .label {
+            font-family: 'Segoe UI', sans-serif;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        #clockDisplay {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 60px rgba(0, 255, 255, 0.2);
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        #dateDisplay {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+
+        .analog-box {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #analogCanvas {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.1), inset 0 0 40px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .stopwatch-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 30px;
+            padding: 25px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sw-title {
+            font-family: 'Segoe UI', sans-serif;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        #stopwatchDisplay {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #ffaa00;
+            text-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sw-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .sw-buttons button {
+            font-family: 'Segoe UI', sans-serif;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            min-width: 100px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn {
+            background: #00d2ff;
+            color: #000;
+        }
+        #startBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.6);
+        }
+
+        #pauseBtn {
+            background: #ffaa00;
+            color: #000;
+        }
+        #pauseBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 170, 0, 0.6);
+        }
+
+        #resetBtn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        #resetBtn:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 25px 20px; }
+            .clock-section { flex-direction: column; gap: 20px; }
+            #clockDisplay { font-size: 2.2rem; }
+            #stopwatchDisplay { font-size: 2.2rem; }
+            #analogCanvas { width: 150px; height: 150px; }
+            .sw-buttons button { padding: 10px 20px; min-width: 80px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>⏱️ Time Master</h1>
+
+        <div class="clock-section">
+            <div class="digital-box">
+                <div class="label">🕒 Digital Clock</div>
+                <div id="clockDisplay">00:00:00</div>
+                <div id="dateDisplay">Loading...</div>
+            </div>
+            <div class="analog-box">
+                <canvas id="analogCanvas" width="300" height="300"></canvas>
+            </div>
+        </div>
+
+        <div class="stopwatch-section">
+            <div class="sw-title">⚡ Stopwatch</div>
+            <div id="stopwatchDisplay">00:00:00.00</div>
+            <div class="sw-buttons">
+                <button id="startBtn">▶ Start</button>
+                <button id="pauseBtn">⏸ Pause</button>
+                <button id="resetBtn">⟳ Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // FIX: Use 'var' instead of 'let' to avoid Temporal Dead Zone
+        // ============================================================
+        var audioCtx = null;
+
+        // ============================================================
+        // 1. DIGITAL CLOCK
+        // ============================================================
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('clockDisplay').textContent = 
+                `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = 
+                now.toLocaleDateString('en-US', options);
+            
+            // Play tick sound (only if audio context is initialized)
+            playTick();
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ============================================================
+        // 2. ANALOG CLOCK (Canvas)
+        // ============================================================
+        const canvas = document.getElementById('analogCanvas');
+        const ctx = canvas.getContext('2d');
+        const radius = 140;
+
+        function drawAnalogClock() {
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const grad = ctx.createRadialGradient(150, 150, 10, 150, 150, radius);
+            grad.addColorStop(0, '#1a1a3e');
+            grad.addColorStop(1, '#0a0a1a');
+            ctx.beginPath();
+            ctx.arc(150, 150, radius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.font = '24px Orbitron, sans-serif';
+            ctx.fillStyle = '#00ffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                const x = 150 + Math.cos(angle) * (radius - 30);
+                const y = 150 + Math.sin(angle) * (radius - 30);
+                ctx.fillText(i, x, y);
+            }
+
+            for (let i = 0; i < 60; i++) {
+                const angle = (i / 60) * Math.PI * 2 - Math.PI / 2;
+                const len = i % 5 === 0 ? 12 : 6;
+                const outer = radius - 12;
+                const inner = outer - len;
+                ctx.beginPath();
+                ctx.moveTo(150 + Math.cos(angle) * outer, 150 + Math.sin(angle) * outer);
+                ctx.lineTo(150 + Math.cos(angle) * inner, 150 + Math.sin(angle) * inner);
+                ctx.strokeStyle = i % 5 === 0 ? '#00ffff' : 'rgba(255,255,255,0.3)';
+                ctx.lineWidth = i % 5 === 0 ? 3 : 1;
+                ctx.stroke();
+            }
+
+            const secAngle = (seconds / 60) * Math.PI * 2 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(150, 150);
+            ctx.lineTo(150 + Math.cos(secAngle) * (radius - 25), 150 + Math.sin(secAngle) * (radius - 25));
+            ctx.strokeStyle = '#ff4444';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#ff4444';
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const minAngle = (minutes / 60) * Math.PI * 2 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(150, 150);
+            ctx.lineTo(150 + Math.cos(minAngle) * (radius - 45), 150 + Math.sin(minAngle) * (radius - 45));
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#00ffff';
+            ctx.shadowBlur = 15;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const hourAngle = ((hours + minutes / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(150, 150);
+            ctx.lineTo(150 + Math.cos(hourAngle) * (radius - 65), 150 + Math.sin(hourAngle) * (radius - 65));
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 6;
+            ctx.shadowColor = '#00ffff';
+            ctx.shadowBlur = 20;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.beginPath();
+            ctx.arc(150, 150, 8, 0, 2 * Math.PI);
+            ctx.fillStyle = '#00ffff';
+            ctx.shadowColor = '#00ffff';
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        drawAnalogClock();
+        setInterval(drawAnalogClock, 1000);
+
+        // ============================================================
+        // 3. STOPWATCH
+        // ============================================================
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        let isRunning = false;
+
+        const stopwatchDisplay = document.getElementById('stopwatchDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const milliseconds = Math.floor((ms % 1000) / 10);
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(2, '0')}`;
+        }
+
+        function updateStopwatchDisplay() {
+            stopwatchDisplay.textContent = formatTime(elapsedTime);
+        }
+
+        function startStopwatch() {
+            if (isRunning) return;
+            initAudio();
+            playStartSound();
+            isRunning = true;
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(() => {
+                elapsedTime = Date.now() - startTime;
+                updateStopwatchDisplay();
+            }, 10);
+        }
+
+        function pauseStopwatch() {
+            if (!isRunning) return;
+            initAudio();
+            playPauseSound();
+            isRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function resetStopwatch() {
+            initAudio();
+            playResetSound();
+            pauseStopwatch();
+            elapsedTime = 0;
+            updateStopwatchDisplay();
+        }
+
+        startBtn.addEventListener('click', startStopwatch);
+        pauseBtn.addEventListener('click', pauseStopwatch);
+        resetBtn.addEventListener('click', resetStopwatch);
+
+        resetStopwatch();
+
+        // ============================================================
+        // 4. AUDIO ENGINE (All sounds generated via code)
+        // ============================================================
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Helper: Play a simple beep
+        function playBeep(freq, duration = 0.08, type = 'sine', volume = 0.12) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) { /* ignore */ }
+        }
+
+        // Clock Tick Sound (only plays if audioCtx exists)
+        function playTick() {
+            // ✅ Fix: Safely check if audioCtx is initialized
+            if (!audioCtx) return;  // No error, just silent until user interacts
+
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.value = 1500;
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.03);
+
+                // Softer second click
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.value = 800;
+                gain2.gain.setValueAtTime(0.02, audioCtx.currentTime + 0.01);
+                gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start(audioCtx.currentTime + 0.01);
+                osc2.stop(audioCtx.currentTime + 0.05);
+            } catch (e) { /* ignore */ }
+        }
+
+        function playStartSound() {
+            playBeep(600, 0.08);
+            setTimeout(() => playBeep(900, 0.1), 100);
+        }
+
+        function playPauseSound() {
+            playBeep(900, 0.08);
+            setTimeout(() => playBeep(600, 0.1), 100);
+        }
+
+        function playResetSound() {
+            playBeep(700, 0.05);
+            setTimeout(() => playBeep(700, 0.05), 150);
+        }
+
+        // Auto-init audio on analog clock click (user gesture)
+        canvas.addEventListener('click', () => {
+            if (!audioCtx) {
+                initAudio();
+                playBeep(500, 0.05);
+            }
+        });
+
+        console.log('🕒 Clock with Sound Loaded! Click Start/Pause/Reset or the Analog Clock to enable audio.');
+    </script>
+
+</body>
+</html>
